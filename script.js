@@ -3,6 +3,242 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ============================================================================
+// 0. FULL-SCREEN 3D INTERACTIVE PRELOADER ("OSWALDO GRACIAS" + FLANKING 3D MODELS)
+// ============================================================================
+function initPreloader3D() {
+  const canvas = document.getElementById('preloader-3d');
+  if (!canvas) return { stop: () => {} };
+
+  const pRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  pRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  pRenderer.toneMappingExposure = 1.3;
+
+  const pScene = new THREE.Scene();
+  const pCamera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+  pCamera.position.set(0, 0, 8.2);
+
+  const pPmrem = new THREE.PMREMGenerator(pRenderer);
+  pScene.environment = pPmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const kLight = new THREE.DirectionalLight(0xffffff, 2.4);
+  kLight.position.set(4, 5, 7);
+  const vLight = new THREE.PointLight(0xa855f7, 36, 26);
+  vLight.position.set(-4.5, 2, 4.5);
+  const cLight = new THREE.PointLight(0x67e8f9, 26, 24);
+  cLight.position.set(4.5, -2, 4.5);
+  pScene.add(kLight, vLight, cLight);
+
+  // High-res metallic 3D Nameplate Texture ("OSWALDO" crisp white + "GRACIAS" studio purple)
+  function createNameTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 460;
+    const g = c.getContext('2d');
+
+    // Deep glossy glass-obsidian backing with subtle violet sheen
+    const bg = g.createLinearGradient(0, 0, 1600, 460);
+    bg.addColorStop(0, '#161126');
+    bg.addColorStop(0.5, '#0c0a15');
+    bg.addColorStop(1, '#18102b');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 1600, 460);
+
+    // Subtle glowing rim border
+    const borderGrad = g.createLinearGradient(0, 0, 1600, 0);
+    borderGrad.addColorStop(0, '#67E8F9');
+    borderGrad.addColorStop(0.5, '#A855F7');
+    borderGrad.addColorStop(1, '#67E8F9');
+    g.strokeStyle = borderGrad;
+    g.lineWidth = 10;
+    g.strokeRect(18, 18, 1564, 424);
+
+    // Subtle specular sheen band
+    const sheen = g.createRadialGradient(520, 120, 20, 520, 120, 620);
+    sheen.addColorStop(0, 'rgba(196, 181, 253, 0.22)');
+    sheen.addColorStop(1, 'rgba(196, 181, 253, 0)');
+    g.fillStyle = sheen;
+    g.fillRect(0, 0, 1600, 460);
+
+    // Top mono kicker
+    g.fillStyle = '#67E8F9';
+    g.font = '500 28px "IBM Plex Mono", monospace';
+    g.textAlign = 'center';
+    g.fillText('3D ARTIST  ·  GRAPHIC DESIGNER  ·  VIDEO EDITOR', 800, 108);
+
+    // Bold "OSWALDO" (white) + "GRACIAS" (vivid purple)
+    g.font = '800 132px "Syne", "Space Grotesk", sans-serif';
+    g.textBaseline = 'middle';
+    const w1 = g.measureText('OSWALDO ').width;
+    const w2 = g.measureText('GRACIAS').width;
+    const startX = 800 - (w1 + w2) / 2;
+
+    g.textAlign = 'left';
+    g.shadowColor = 'rgba(255, 255, 255, 0.35)';
+    g.shadowBlur = 20;
+    g.fillStyle = '#FFFFFF';
+    g.fillText('OSWALDO ', startX, 256);
+
+    g.shadowColor = 'rgba(168, 85, 247, 0.85)';
+    g.shadowBlur = 32;
+    g.fillStyle = '#A855F7';
+    g.fillText('GRACIAS', startX + w1, 256);
+
+    // Bottom subtle subtitle
+    g.shadowBlur = 0;
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(202, 195, 214, 0.72)';
+    g.font = '500 24px "IBM Plex Mono", monospace';
+    g.fillText('MUMBAI, INDIA  —  INTERACTIVE 3D PORTFOLIO', 800, 382);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  const heroGroup = new THREE.Group();
+  pScene.add(heroGroup);
+
+  // Center 3D Extruded Beveled Nameplate ("OSWALDO GRACIAS")
+  const nameTex = createNameTexture();
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, metalness: 0.92, roughness: 0.16, emissive: 0x3b0764, emissiveIntensity: 0.4 });
+  const faceMat = new THREE.MeshPhysicalMaterial({ map: nameTex, metalness: 0.25, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.08 });
+  const nameSlab = new THREE.Mesh(
+    new THREE.BoxGeometry(4.9, 1.42, 0.26),
+    [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]
+  );
+  heroGroup.add(nameSlab);
+
+  // LEFT 3D Model beside "OSWALDO GRACIAS": Glossy Chrome-Violet TorusKnot + Wireframe Cage
+  const leftModel = new THREE.Group();
+  const leftKnot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(0.62, 0.2, 110, 20),
+    new THREE.MeshPhysicalMaterial({ color: 0xa855f7, metalness: 0.9, roughness: 0.12, clearcoat: 1.0, emissive: 0x2e1065, emissiveIntensity: 0.5 })
+  );
+  const leftRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.02, 0.025, 16, 64),
+    new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.65 })
+  );
+  leftModel.add(leftKnot, leftRing);
+  pScene.add(leftModel);
+
+  // RIGHT 3D Model beside "OSWALDO GRACIAS": Faceted Chrome Icosahedron + Orbiting Rings
+  const rightModel = new THREE.Group();
+  const rightCore = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.72, 0),
+    new THREE.MeshPhysicalMaterial({ color: 0x67e8f9, metalness: 0.92, roughness: 0.14, clearcoat: 1.0, emissive: 0x0c4a6e, emissiveIntensity: 0.45 })
+  );
+  const rightWire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.98, 1),
+    new THREE.MeshBasicMaterial({ color: 0xc4b5fd, wireframe: true, transparent: true, opacity: 0.32 })
+  );
+  rightModel.add(rightCore, rightWire);
+  pScene.add(rightModel);
+
+  // Floating 3D studio starfield particles
+  const pCount = 120;
+  const pArr = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    pArr[i * 3] = (Math.random() - 0.5) * 16;
+    pArr[i * 3 + 1] = (Math.random() - 0.5) * 9;
+    pArr[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: 0xe9d5ff, size: 0.055, transparent: true, opacity: 0.7 })
+  );
+  pScene.add(stars);
+
+  // Interactive pointer + click/tap impulse
+  const pMouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  let spinImpulse = 0;
+  const onMove = (e) => {
+    pMouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    pMouse.ty = -(e.clientY / window.innerHeight) * 2 + 1;
+  };
+  const onTap = () => { spinImpulse += 0.28; };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  canvas.addEventListener('pointerdown', onTap, { passive: true });
+
+  const resizeP = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    pRenderer.setSize(w, h, false);
+    pCamera.aspect = w / h;
+    pCamera.updateProjectionMatrix();
+
+    // Responsive positioning for Mobile vs Desktop
+    if (w < 720) {
+      heroGroup.scale.setScalar(0.56);
+      leftModel.position.set(-1.1, 1.55, -0.2);
+      leftModel.scale.setScalar(0.68);
+      rightModel.position.set(1.1, 1.55, -0.2);
+      rightModel.scale.setScalar(0.68);
+    } else {
+      heroGroup.scale.setScalar(1.0);
+      leftModel.position.set(-3.95, 0.1, 0.1);
+      leftModel.scale.setScalar(1.0);
+      rightModel.position.set(3.95, 0.1, 0.1);
+      rightModel.scale.setScalar(1.0);
+    }
+  };
+  resizeP();
+  window.addEventListener('resize', resizeP);
+
+  let running = true;
+  let rafId = 0;
+  function renderLoader(now) {
+    if (!running) return;
+    const t = now * 0.001;
+    pMouse.x += (pMouse.tx - pMouse.x) * 0.09;
+    pMouse.y += (pMouse.ty - pMouse.y) * 0.09;
+    spinImpulse *= 0.93;
+
+    // 3D Nameplate interactively tilts toward cursor & floats smoothly
+    heroGroup.rotation.y = pMouse.x * 0.34 + Math.sin(t * 0.9) * 0.06;
+    heroGroup.rotation.x = -pMouse.y * 0.22 + Math.cos(t * 0.7) * 0.04;
+    heroGroup.position.y = Math.sin(t * 1.4) * 0.12;
+    heroGroup.position.x = pMouse.x * 0.24;
+
+    // Flanking 3D models react dynamically with the 3D text & cursor!
+    leftKnot.rotation.x = t * 0.65 + pMouse.y * 0.9;
+    leftKnot.rotation.y = t * 0.9 + pMouse.x * 1.1 + spinImpulse * 8;
+    leftRing.rotation.x = Math.PI * 0.35 + t * 0.5;
+    leftRing.rotation.y = -t * 0.7;
+    leftModel.position.y = (window.innerWidth < 720 ? 1.55 : 0.1) + Math.sin(t * 1.6 + 1.2) * 0.18 + pMouse.y * 0.35;
+
+    rightCore.rotation.x = -t * 0.55 - pMouse.y * 0.9;
+    rightCore.rotation.y = -t * 0.85 + pMouse.x * 1.1 - spinImpulse * 8;
+    rightWire.rotation.z = t * 0.4;
+    rightModel.position.y = (window.innerWidth < 720 ? 1.55 : 0.1) + Math.cos(t * 1.6) * 0.18 - pMouse.y * 0.35;
+
+    // Dynamic light tracking cursor across the 3D text
+    vLight.position.x = -3.5 + pMouse.x * 4;
+    vLight.position.y = 1.5 + pMouse.y * 3;
+    stars.rotation.y = t * 0.04 + pMouse.x * 0.12;
+
+    pRenderer.render(pScene, pCamera);
+    rafId = requestAnimationFrame(renderLoader);
+  }
+  rafId = requestAnimationFrame(renderLoader);
+
+  return {
+    stop() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('resize', resizeP);
+      pRenderer.dispose();
+    },
+  };
+}
+
+const preloader3D = initPreloader3D();
+
+// ============================================================================
 // 1. WATERMARK-FREE DUAL REEL SCROLL ANIMATION (CREATOR 240f + QHD BATTLE 270f)
 // ============================================================================
 const REELS = {
@@ -534,10 +770,21 @@ window.addEventListener('resize', handleResize);
 window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
 
 async function boot() {
+  const bootStart = performance.now();
   updateSeqMetrics();
   await preloadReel('creator', true);
+
+  // Hold interactive 3D preloader briefly so visitors experience the 3D name & models
+  const elapsed = performance.now() - bootStart;
+  const minShowMs = 1500;
+  if (elapsed < minShowMs) {
+    await new Promise((r) => setTimeout(r, minShowMs - elapsed));
+  }
+
   document.body.classList.remove('is-loading');
   preloader.classList.add('is-hidden');
+  setTimeout(() => preloader3D.stop(), 850);
+
   targetP = smoothP = getScrollP();
   lastDrawn = -1;
   drawSeqFrame(Math.round(smoothP * (REELS.creator.total - 1)));

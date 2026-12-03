@@ -24,12 +24,13 @@
 </head>
 <body class="is-loading">
 
-  <!-- Preloader -->
+  <!-- Interactive 3D Preloader -->
   <div id="preloader" class="preloader" aria-live="polite">
-    <div class="preloader-card">
-      <div class="preloader-top">
-        <span class="dot-violet"></span>
-        <span class="mono">OSWALDO GRACIAS</span>
+    <canvas id="preloader-3d" class="preloader-3d"></canvas>
+
+    <div class="preloader-bottom">
+      <div class="preloader-meta">
+        <span class="mono muted">Move cursor or tap to interact</span>
         <span id="preloader-percent" class="mono lavender">0%</span>
       </div>
       <div class="preloader-track"><span id="preloader-fill"></span></div>
