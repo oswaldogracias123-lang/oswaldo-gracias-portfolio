@@ -24,13 +24,26 @@
 </head>
 <body class="is-loading">
 
-  <!-- Interactive 3D Preloader -->
+  <!-- Interactive Black-Hole 2D Text + 6 Interactive 3D Models Preloader -->
   <div id="preloader" class="preloader" aria-live="polite">
     <canvas id="preloader-3d" class="preloader-3d"></canvas>
 
+    <!-- 2D Interactive Black-Hole Distorted Name -->
+    <div class="preloader-center">
+      <span class="mono cyan preloader-kicker">3D ARTIST &middot; GRAPHIC DESIGNER &middot; VIDEO EDITOR</span>
+      <div id="bh-text" class="bh-text" aria-label="Oswaldo Gracias">
+        <span class="bh-word bh-white" data-word="OSWALDO">OSWALDO</span>
+        <span class="bh-space">&nbsp;</span>
+        <span class="bh-word bh-purple" data-word="GRACIAS">GRACIAS</span>
+      </div>
+      <span id="preloader-model-tag" class="mono muted preloader-tag">HOVER NAME FOR BLACK HOLE &middot; CLICK ANY 3D MODEL</span>
+    </div>
+
+    <!-- Bottom-Middle Loading Bar + Enter Button -->
     <div class="preloader-bottom">
+      <button id="preloader-enter" type="button" class="preloader-enter" hidden>ENTER PORTFOLIO &nearr;</button>
       <div class="preloader-meta">
-        <span class="mono muted">Move cursor or tap to interact</span>
+        <span id="preloader-hint" class="mono muted">LOADING 3D STUDIO</span>
         <span id="preloader-percent" class="mono lavender">0%</span>
       </div>
       <div class="preloader-track"><span id="preloader-fill"></span></div>

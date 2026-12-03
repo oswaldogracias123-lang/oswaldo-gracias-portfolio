@@ -3,165 +3,265 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ============================================================================
-// 0. FULL-SCREEN 3D INTERACTIVE PRELOADER ("OSWALDO GRACIAS" + FLANKING 3D MODELS)
+// 0. INTERACTIVE BLACK-HOLE 2D TEXT + 6 INTERACTIVE 3D MODELS PRELOADER
 // ============================================================================
 function initPreloader3D() {
   const canvas = document.getElementById('preloader-3d');
-  if (!canvas) return { stop: () => {} };
+  const bhTextEl = document.getElementById('bh-text');
+  const tagEl = document.getElementById('preloader-model-tag');
+  if (!canvas || !bhTextEl) return { stop: () => {}, isInteracting: () => false };
 
+  // ---- A. Split 2D "OSWALDO GRACIAS" into per-letter physics spans ----
+  const chars = [];
+  bhTextEl.querySelectorAll('.bh-word').forEach((wordEl) => {
+    const str = wordEl.dataset.word || wordEl.textContent;
+    wordEl.textContent = '';
+    for (const ch of str) {
+      const span = document.createElement('span');
+      span.className = 'bh-char';
+      span.textContent = ch;
+      wordEl.appendChild(span);
+      chars.push({
+        el: span,
+        x: 0, y: 0, vx: 0, vy: 0,
+        rot: 0, vrot: 0,
+        sx: 1, sy: 1, blur: 0,
+      });
+    }
+  });
+
+  // ---- B. Three.js Black Hole Singularity + 6 Interactive 3D Models ----
   const pRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   pRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  pRenderer.toneMappingExposure = 1.3;
+  pRenderer.toneMappingExposure = 1.28;
 
   const pScene = new THREE.Scene();
   const pCamera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-  pCamera.position.set(0, 0, 8.2);
+  pCamera.position.set(0, 0, 9.2);
 
   const pPmrem = new THREE.PMREMGenerator(pRenderer);
   pScene.environment = pPmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  const kLight = new THREE.DirectionalLight(0xffffff, 2.4);
+  const kLight = new THREE.DirectionalLight(0xffffff, 2.3);
   kLight.position.set(4, 5, 7);
-  const vLight = new THREE.PointLight(0xa855f7, 36, 26);
-  vLight.position.set(-4.5, 2, 4.5);
-  const cLight = new THREE.PointLight(0x67e8f9, 26, 24);
-  cLight.position.set(4.5, -2, 4.5);
+  const vLight = new THREE.PointLight(0xa855f7, 38, 28);
+  vLight.position.set(-4, 2, 4);
+  const cLight = new THREE.PointLight(0x67e8f9, 28, 26);
+  cLight.position.set(4, -2, 4);
   pScene.add(kLight, vLight, cLight);
 
-  // High-res metallic 3D Nameplate Texture ("OSWALDO" crisp white + "GRACIAS" studio purple)
-  function createNameTexture() {
-    const c = document.createElement('canvas');
-    c.width = 1600;
-    c.height = 460;
-    const g = c.getContext('2d');
+  // Relativistic 3D Black Hole (Event Horizon + Glowing Plasma Accretion Disk + Einstein Lensing Halo + Swirling Dust)
+  const blackHole = new THREE.Group();
+  const eventHorizon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 40, 40),
+    new THREE.MeshBasicMaterial({ color: 0x010004 })
+  );
+  const photonRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.51, 0.028, 24, 96),
+    new THREE.MeshBasicMaterial({ color: 0xf5f3ff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
 
-    // Deep glossy glass-obsidian backing with subtle violet sheen
-    const bg = g.createLinearGradient(0, 0, 1600, 460);
-    bg.addColorStop(0, '#161126');
-    bg.addColorStop(0.5, '#0c0a15');
-    bg.addColorStop(1, '#18102b');
-    g.fillStyle = bg;
-    g.fillRect(0, 0, 1600, 460);
-
-    // Subtle glowing rim border
-    const borderGrad = g.createLinearGradient(0, 0, 1600, 0);
-    borderGrad.addColorStop(0, '#67E8F9');
-    borderGrad.addColorStop(0.5, '#A855F7');
-    borderGrad.addColorStop(1, '#67E8F9');
-    g.strokeStyle = borderGrad;
-    g.lineWidth = 10;
-    g.strokeRect(18, 18, 1564, 424);
-
-    // Subtle specular sheen band
-    const sheen = g.createRadialGradient(520, 120, 20, 520, 120, 620);
-    sheen.addColorStop(0, 'rgba(196, 181, 253, 0.22)');
-    sheen.addColorStop(1, 'rgba(196, 181, 253, 0)');
-    g.fillStyle = sheen;
-    g.fillRect(0, 0, 1600, 460);
-
-    // Top mono kicker
-    g.fillStyle = '#67E8F9';
-    g.font = '500 28px "IBM Plex Mono", monospace';
-    g.textAlign = 'center';
-    g.fillText('3D ARTIST  ·  GRAPHIC DESIGNER  ·  VIDEO EDITOR', 800, 108);
-
-    // Bold "OSWALDO" (white) + "GRACIAS" (vivid purple)
-    g.font = '800 132px "Syne", "Space Grotesk", sans-serif';
-    g.textBaseline = 'middle';
-    const w1 = g.measureText('OSWALDO ').width;
-    const w2 = g.measureText('GRACIAS').width;
-    const startX = 800 - (w1 + w2) / 2;
-
-    g.textAlign = 'left';
-    g.shadowColor = 'rgba(255, 255, 255, 0.35)';
-    g.shadowBlur = 20;
-    g.fillStyle = '#FFFFFF';
-    g.fillText('OSWALDO ', startX, 256);
-
-    g.shadowColor = 'rgba(168, 85, 247, 0.85)';
-    g.shadowBlur = 32;
-    g.fillStyle = '#A855F7';
-    g.fillText('GRACIAS', startX + w1, 256);
-
-    // Bottom subtle subtitle
-    g.shadowBlur = 0;
-    g.textAlign = 'center';
-    g.fillStyle = 'rgba(202, 195, 214, 0.72)';
-    g.font = '500 24px "IBM Plex Mono", monospace';
-    g.fillText('MUMBAI, INDIA  —  INTERACTIVE 3D PORTFOLIO', 800, 382);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
+  // Procedural glowing plasma accretion disk texture
+  const diskCanvas = document.createElement('canvas');
+  diskCanvas.width = 512;
+  diskCanvas.height = 512;
+  const dctx = diskCanvas.getContext('2d');
+  const cx = 256, cy = 256;
+  const grad = dctx.createRadialGradient(cx, cy, 78, cx, cy, 250);
+  grad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
+  grad.addColorStop(0.14, 'rgba(233, 213, 255, 0.95)');
+  grad.addColorStop(0.32, 'rgba(103, 232, 249, 0.85)');
+  grad.addColorStop(0.58, 'rgba(168, 85, 247, 0.72)');
+  grad.addColorStop(0.84, 'rgba(109, 40, 217, 0.25)');
+  grad.addColorStop(1.0, 'rgba(5, 4, 10, 0)');
+  dctx.fillStyle = grad;
+  dctx.fillRect(0, 0, 512, 512);
+  // Subtle relativistic spiral streaks
+  for (let s = 0; s < 36; s++) {
+    const a = (s / 36) * Math.PI * 2;
+    dctx.save();
+    dctx.translate(cx, cy);
+    dctx.rotate(a);
+    dctx.strokeStyle = s % 2 === 0 ? 'rgba(103, 232, 249, 0.22)' : 'rgba(216, 180, 254, 0.25)';
+    dctx.lineWidth = 2.5;
+    dctx.beginPath();
+    dctx.arc(0, 0, 100 + (s % 5) * 26, 0, Math.PI * 0.48);
+    dctx.stroke();
+    dctx.restore();
   }
-
-  const heroGroup = new THREE.Group();
-  pScene.add(heroGroup);
-
-  // Center 3D Extruded Beveled Nameplate ("OSWALDO GRACIAS")
-  const nameTex = createNameTexture();
-  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, metalness: 0.92, roughness: 0.16, emissive: 0x3b0764, emissiveIntensity: 0.4 });
-  const faceMat = new THREE.MeshPhysicalMaterial({ map: nameTex, metalness: 0.25, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.08 });
-  const nameSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(4.9, 1.42, 0.26),
-    [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]
+  const diskTex = new THREE.CanvasTexture(diskCanvas);
+  const accretionOuter = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.1, 3.1),
+    new THREE.MeshBasicMaterial({ map: diskTex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
   );
-  heroGroup.add(nameSlab);
+  accretionOuter.rotation.x = Math.PI * 0.37;
 
-  // LEFT 3D Model beside "OSWALDO GRACIAS": Glossy Chrome-Violet TorusKnot + Wireframe Cage
-  const leftModel = new THREE.Group();
-  const leftKnot = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(0.62, 0.2, 110, 20),
-    new THREE.MeshPhysicalMaterial({ color: 0xa855f7, metalness: 0.9, roughness: 0.12, clearcoat: 1.0, emissive: 0x2e1065, emissiveIntensity: 0.5 })
+  // Vertical Einstein gravitational-lensing halo
+  const accretionCyan = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.05, 2.05),
+    new THREE.MeshBasicMaterial({ map: diskTex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
   );
-  const leftRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.02, 0.025, 16, 64),
-    new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.65 })
-  );
-  leftModel.add(leftKnot, leftRing);
-  pScene.add(leftModel);
+  accretionCyan.rotation.x = 0.08;
 
-  // RIGHT 3D Model beside "OSWALDO GRACIAS": Faceted Chrome Icosahedron + Orbiting Rings
-  const rightModel = new THREE.Group();
-  const rightCore = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.72, 0),
-    new THREE.MeshPhysicalMaterial({ color: 0x67e8f9, metalness: 0.92, roughness: 0.14, clearcoat: 1.0, emissive: 0x0c4a6e, emissiveIntensity: 0.45 })
+  // Swirling accretion particles sucked into the black hole
+  const bhPCount = 160;
+  const bhPos = new Float32Array(bhPCount * 3);
+  const bhAngles = new Float32Array(bhPCount);
+  const bhRadii = new Float32Array(bhPCount);
+  for (let i = 0; i < bhPCount; i++) {
+    bhAngles[i] = Math.random() * Math.PI * 2;
+    bhRadii[i] = 0.58 + Math.random() * 1.45;
+    bhPos[i * 3] = Math.cos(bhAngles[i]) * bhRadii[i];
+    bhPos[i * 3 + 1] = (Math.random() - 0.5) * 0.28;
+    bhPos[i * 3 + 2] = Math.sin(bhAngles[i]) * bhRadii[i];
+  }
+  const bhPGeo = new THREE.BufferGeometry();
+  bhPGeo.setAttribute('position', new THREE.BufferAttribute(bhPos, 3));
+  const bhParticles = new THREE.Points(
+    bhPGeo,
+    new THREE.PointsMaterial({ color: 0xc4b5fd, size: 0.048, transparent: true, opacity: 0.9 })
   );
-  const rightWire = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.98, 1),
-    new THREE.MeshBasicMaterial({ color: 0xc4b5fd, wireframe: true, transparent: true, opacity: 0.32 })
-  );
-  rightModel.add(rightCore, rightWire);
-  pScene.add(rightModel);
+  bhParticles.rotation.x = Math.PI * 0.36;
 
-  // Floating 3D studio starfield particles
-  const pCount = 120;
-  const pArr = new Float32Array(pCount * 3);
-  for (let i = 0; i < pCount; i++) {
-    pArr[i * 3] = (Math.random() - 0.5) * 16;
-    pArr[i * 3 + 1] = (Math.random() - 0.5) * 9;
-    pArr[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1;
+  blackHole.add(eventHorizon, photonRing, accretionOuter, accretionCyan, bhParticles);
+  blackHole.scale.setScalar(0.001);
+  pScene.add(blackHole);
+
+  // 6 Interactive 3D Models Orbiting Around "OSWALDO GRACIAS"
+  const pLoader = new GLTFLoader();
+  const MODEL_SLOTS = [
+    { label: '01 // SCULPT · MARBLE BUST', url: 'models/marble_bust_01/marble_bust_01_1k.gltf', desk: [-4.6, 2.0, -0.3], mob: [-1.7, 2.7, -0.4], size: 1.55 },
+    { label: '02 // OPTICS · RANGEFINDER CAMERA', url: 'models/camera_01/Camera_01_1k.gltf', desk: [4.6, 2.0, -0.3], mob: [1.7, 2.7, -0.4], size: 1.5 },
+    { label: '03 // CINEMA · VIDEO RIG', url: 'models/vintage_video_camera/vintage_video_camera_1k.gltf', desk: [-4.9, -1.5, -0.2], mob: [-1.7, -2.0, -0.4], size: 1.5 },
+    { label: '04 // DIRECTION · BRASS COMPASS', url: 'models/seadogs_compass/seadogs_compass_1k.gltf', desk: [4.9, -1.5, -0.2], mob: [1.7, -2.0, -0.4], size: 1.45 },
+    { label: '05 // MOTION · 8MM PROJECTOR', url: 'models/filmstrip_projector_8mm/filmstrip_projector_8mm_1k.gltf', desk: [-2.4, 2.65, -0.8], mob: [0, 3.25, -0.8], size: 1.35 },
+    { label: '06 // 3D CRAFT · CHROME TORUS KNOT', url: null, desk: [2.4, 2.65, -0.8], mob: [0, -2.65, -0.8], size: 1.25 },
+  ];
+
+  const preModels = [];
+  const hitTargets = [];
+
+  MODEL_SLOTS.forEach((slot, idx) => {
+    const group = new THREE.Group();
+    pScene.add(group);
+
+    // Invisible hit sphere for crisp Raycaster hover & click interaction
+    const hitMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 12, 12),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitMesh.userData.modelIdx = idx;
+    group.add(hitMesh);
+    hitTargets.push(hitMesh);
+
+    if (slot.url) {
+      pLoader.load(
+        slot.url,
+        (gltf) => {
+          const m = gltf.scene;
+          const box = new THREE.Box3().setFromObject(m);
+          const sz = box.getSize(new THREE.Vector3());
+          const ctr = box.getCenter(new THREE.Vector3());
+          const s = slot.size / (Math.max(sz.x, sz.y, sz.z) || 1);
+          m.scale.setScalar(s);
+          m.position.sub(ctr.multiplyScalar(s));
+          group.add(m);
+        },
+        undefined,
+        () => {}
+      );
+    } else {
+      // 6th model: Glossy Chrome-Violet Studio TorusKnot + Cyan Ring
+      const knot = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(0.46, 0.16, 100, 20),
+        new THREE.MeshPhysicalMaterial({ color: 0xa855f7, metalness: 0.92, roughness: 0.12, clearcoat: 1.0, emissive: 0x3b0764, emissiveIntensity: 0.45 })
+      );
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.76, 0.024, 16, 64),
+        new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.7 })
+      );
+      group.add(knot, ring);
+    }
+
+    preModels.push({
+      group,
+      slot,
+      base: new THREE.Vector3(...slot.desk),
+      scale: 1,
+      spinBoost: 0,
+      hovered: false,
+    });
+  });
+
+  // Ambient deep-space starfield
+  const sCount = 150;
+  const sPos = new Float32Array(sCount * 3);
+  for (let i = 0; i < sCount; i++) {
+    sPos[i * 3] = (Math.random() - 0.5) * 18;
+    sPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+    sPos[i * 3 + 2] = (Math.random() - 0.5) * 6 - 2;
   }
   const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+  starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
   const stars = new THREE.Points(
     starGeo,
-    new THREE.PointsMaterial({ color: 0xe9d5ff, size: 0.055, transparent: true, opacity: 0.7 })
+    new THREE.PointsMaterial({ color: 0xe9d5ff, size: 0.05, transparent: true, opacity: 0.6 })
   );
   pScene.add(stars);
 
-  // Interactive pointer + click/tap impulse
-  const pMouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  let spinImpulse = 0;
-  const onMove = (e) => {
-    pMouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
-    pMouse.ty = -(e.clientY / window.innerHeight) * 2 + 1;
+  // Pointer, Black-Hole Hover State, and Raycaster for the 6 3D Models
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2(99, 99);
+  const pointerPx = { x: -9999, y: -9999 };
+  let overText = false;
+  let bhStrength = 0;
+  let lastInteraction = 0;
+  let hoveredModelIdx = -1;
+
+  bhTextEl.addEventListener('pointerenter', () => {
+    overText = true;
+    lastInteraction = performance.now();
+    if (tagEl) tagEl.textContent = 'SINGULARITY ACTIVE · MOVE OUTSIDE TEXT TO RESTORE';
+  });
+  bhTextEl.addEventListener('pointerleave', () => {
+    overText = false;
+    if (tagEl && hoveredModelIdx === -1) {
+      tagEl.textContent = 'HOVER NAME FOR BLACK HOLE · CLICK ANY 3D MODEL';
+    }
+  });
+
+  const onPointerMove = (e) => {
+    pointerPx.x = e.clientX;
+    pointerPx.y = e.clientY;
+    ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+    ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    lastInteraction = performance.now();
+
+    raycaster.setFromCamera(ndc, pCamera);
+    const hits = raycaster.intersectObjects(hitTargets, false);
+    hoveredModelIdx = hits.length ? hits[0].object.userData.modelIdx : -1;
+    canvas.style.cursor = hoveredModelIdx >= 0 ? 'pointer' : 'default';
+
+    if (hoveredModelIdx >= 0 && tagEl) {
+      tagEl.textContent = `${preModels[hoveredModelIdx].slot.label} — CLICK TO SPIN`;
+    } else if (!overText && tagEl) {
+      tagEl.textContent = 'HOVER NAME FOR BLACK HOLE · CLICK ANY 3D MODEL';
+    }
   };
-  const onTap = () => { spinImpulse += 0.28; };
-  window.addEventListener('pointermove', onMove, { passive: true });
-  canvas.addEventListener('pointerdown', onTap, { passive: true });
+
+  const onPointerDown = () => {
+    lastInteraction = performance.now();
+    if (hoveredModelIdx >= 0) {
+      preModels[hoveredModelIdx].spinBoost += 0.42;
+    } else {
+      // Clicking anywhere pulses all 6 models!
+      preModels.forEach((m) => (m.spinBoost += 0.16));
+    }
+  };
+
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
   const resizeP = () => {
     const w = window.innerWidth;
@@ -169,67 +269,146 @@ function initPreloader3D() {
     pRenderer.setSize(w, h, false);
     pCamera.aspect = w / h;
     pCamera.updateProjectionMatrix();
-
-    // Responsive positioning for Mobile vs Desktop
-    if (w < 720) {
-      heroGroup.scale.setScalar(0.56);
-      leftModel.position.set(-1.1, 1.55, -0.2);
-      leftModel.scale.setScalar(0.68);
-      rightModel.position.set(1.1, 1.55, -0.2);
-      rightModel.scale.setScalar(0.68);
-    } else {
-      heroGroup.scale.setScalar(1.0);
-      leftModel.position.set(-3.95, 0.1, 0.1);
-      leftModel.scale.setScalar(1.0);
-      rightModel.position.set(3.95, 0.1, 0.1);
-      rightModel.scale.setScalar(1.0);
-    }
+    const isMob = w < 760;
+    preModels.forEach((m) => {
+      const pos = isMob ? m.slot.mob : m.slot.desk;
+      m.base.set(pos[0], pos[1], pos[2]);
+    });
   };
   resizeP();
   window.addEventListener('resize', resizeP);
 
+  function screenToWorldAtZ0(px, py) {
+    const vFov = (pCamera.fov * Math.PI) / 180;
+    const worldH = 2 * Math.tan(vFov / 2) * pCamera.position.z;
+    const worldW = worldH * pCamera.aspect;
+    return {
+      x: ((px / window.innerWidth) - 0.5) * worldW,
+      y: -((py / window.innerHeight) - 0.5) * worldH,
+    };
+  }
+
   let running = true;
   let rafId = 0;
+
   function renderLoader(now) {
     if (!running) return;
     const t = now * 0.001;
-    pMouse.x += (pMouse.tx - pMouse.x) * 0.09;
-    pMouse.y += (pMouse.ty - pMouse.y) * 0.09;
-    spinImpulse *= 0.93;
 
-    // 3D Nameplate interactively tilts toward cursor & floats smoothly
-    heroGroup.rotation.y = pMouse.x * 0.34 + Math.sin(t * 0.9) * 0.06;
-    heroGroup.rotation.x = -pMouse.y * 0.22 + Math.cos(t * 0.7) * 0.04;
-    heroGroup.position.y = Math.sin(t * 1.4) * 0.12;
-    heroGroup.position.x = pMouse.x * 0.24;
+    // 1. Update 3D Black Hole Singularity (expands dramatically when hovering "OSWALDO GRACIAS"!)
+    const targetBH = overText ? 1.0 : 0.0;
+    bhStrength += (targetBH - bhStrength) * 0.12;
 
-    // Flanking 3D models react dynamically with the 3D text & cursor!
-    leftKnot.rotation.x = t * 0.65 + pMouse.y * 0.9;
-    leftKnot.rotation.y = t * 0.9 + pMouse.x * 1.1 + spinImpulse * 8;
-    leftRing.rotation.x = Math.PI * 0.35 + t * 0.5;
-    leftRing.rotation.y = -t * 0.7;
-    leftModel.position.y = (window.innerWidth < 720 ? 1.55 : 0.1) + Math.sin(t * 1.6 + 1.2) * 0.18 + pMouse.y * 0.35;
+    if (pointerPx.x > -1000) {
+      const wPos = screenToWorldAtZ0(pointerPx.x, pointerPx.y);
+      blackHole.position.x += (wPos.x - blackHole.position.x) * 0.18;
+      blackHole.position.y += (wPos.y - blackHole.position.y) * 0.18;
+      blackHole.position.z = 0.6;
+    }
 
-    rightCore.rotation.x = -t * 0.55 - pMouse.y * 0.9;
-    rightCore.rotation.y = -t * 0.85 + pMouse.x * 1.1 - spinImpulse * 8;
-    rightWire.rotation.z = t * 0.4;
-    rightModel.position.y = (window.innerWidth < 720 ? 1.55 : 0.1) + Math.cos(t * 1.6) * 0.18 - pMouse.y * 0.35;
+    const bhScale = 0.001 + bhStrength * 1.15;
+    blackHole.scale.setScalar(bhScale);
+    blackHole.visible = bhScale > 0.02;
 
-    // Dynamic light tracking cursor across the 3D text
-    vLight.position.x = -3.5 + pMouse.x * 4;
-    vLight.position.y = 1.5 + pMouse.y * 3;
-    stars.rotation.y = t * 0.04 + pMouse.x * 0.12;
+    if (blackHole.visible) {
+      accretionOuter.rotation.z = t * 2.6;
+      accretionCyan.rotation.z = -t * 3.8;
+      photonRing.rotation.z = t * 1.8;
+      const arr = bhPGeo.attributes.position.array;
+      for (let i = 0; i < bhPCount; i++) {
+        bhAngles[i] += 0.055 + (1.6 - bhRadii[i]) * 0.04;
+        bhRadii[i] -= 0.012;
+        if (bhRadii[i] < 0.52) bhRadii[i] = 1.9 + Math.random() * 0.4;
+        arr[i * 3] = Math.cos(bhAngles[i]) * bhRadii[i];
+        arr[i * 3 + 2] = Math.sin(bhAngles[i]) * bhRadii[i];
+      }
+      bhPGeo.attributes.position.needsUpdate = true;
+    }
 
+    // 2. Update 2D "OSWALDO GRACIAS" Black-Hole Gravitational Distortion + Elastic Restore!
+    const radius = Math.min(280, window.innerWidth * 0.28);
+    chars.forEach((c) => {
+      let tx = 0, ty = 0, trot = 0, tsx = 1, tsy = 1, tblur = 0;
+
+      if (overText) {
+        const rect = c.el.getBoundingClientRect();
+        // Undo current offset to get rest center
+        const cx = rect.left + rect.width * 0.5 - c.x;
+        const cy = rect.top + rect.height * 0.5 - c.y;
+        const dx = pointerPx.x - cx;
+        const dy = pointerPx.y - cy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < radius) {
+          const force = Math.pow(1 - dist / radius, 1.65);
+          const angle = Math.atan2(dy, dx);
+          // Pull strongly into singularity + swirl tangentially + spaghettify!
+          const pull = force * 0.72;
+          const swirl = force * 38;
+          tx = dx * pull - Math.sin(angle) * swirl;
+          ty = dy * pull + Math.cos(angle) * swirl;
+          trot = force * (dx >= 0 ? 52 : -52);
+          tsx = 1 + force * 0.45;
+          tsy = Math.max(0.28, 1 - force * 0.62);
+          tblur = force * 3.2;
+        }
+      }
+
+      // Smooth spring restoration when cursor leaves!
+      const stiff = overText ? 0.16 : 0.13;
+      const damp = overText ? 0.72 : 0.78;
+      c.vx = (c.vx + (tx - c.x) * stiff) * damp;
+      c.vy = (c.vy + (ty - c.y) * stiff) * damp;
+      c.x += c.vx;
+      c.y += c.vy;
+      c.vrot = (c.vrot + (trot - c.rot) * stiff) * damp;
+      c.rot += c.vrot;
+      c.sx += (tsx - c.sx) * 0.16;
+      c.sy += (tsy - c.sy) * 0.16;
+      c.blur += (tblur - c.blur) * 0.18;
+
+      if (Math.abs(c.x) > 0.05 || Math.abs(c.y) > 0.05 || Math.abs(c.rot) > 0.05 || c.blur > 0.05) {
+        c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) rotate(${c.rot.toFixed(1)}deg) scale(${c.sx.toFixed(3)}, ${c.sy.toFixed(3)})`;
+        c.el.style.filter = c.blur > 0.12 ? `blur(${c.blur.toFixed(2)}px) drop-shadow(${(c.x * 0.08).toFixed(1)}px 0 6px rgba(103,232,249,0.8))` : '';
+      } else {
+        c.el.style.transform = '';
+        c.el.style.filter = '';
+      }
+    });
+
+    // 3. Update All 6 Interactive 3D Models (Float + Hover Scale + Click Spin + Black Hole Gravity Pull!)
+    preModels.forEach((m, i) => {
+      const isHov = i === hoveredModelIdx;
+      m.spinBoost *= 0.94;
+      const targetScale = (window.innerWidth < 760 ? 0.72 : 1.0) * (isHov ? 1.24 : 1.0);
+      m.scale += (targetScale - m.scale) * 0.12;
+      m.group.scale.setScalar(m.scale);
+
+      // Subtle gravitational lean toward cursor black hole!
+      const pullX = overText ? (blackHole.position.x - m.base.x) * 0.08 * bhStrength : 0;
+      const pullY = overText ? (blackHole.position.y - m.base.y) * 0.08 * bhStrength : 0;
+
+      m.group.position.x += (m.base.x + pullX - m.group.position.x) * 0.1;
+      m.group.position.y += (m.base.y + pullY + Math.sin(t * 1.4 + i * 1.1) * 0.16 - m.group.position.y) * 0.1;
+      m.group.position.z = m.base.z + (isHov ? 0.8 : 0);
+
+      m.group.rotation.y += (isHov ? 0.035 : 0.009) + m.spinBoost;
+      m.group.rotation.x = Math.sin(t * 0.8 + i) * 0.18 + (ndc.y < 10 ? -ndc.y * 0.18 : 0);
+    });
+
+    stars.rotation.y = t * 0.03;
     pRenderer.render(pScene, pCamera);
     rafId = requestAnimationFrame(renderLoader);
   }
   rafId = requestAnimationFrame(renderLoader);
 
   return {
+    isInteracting: () => overText || hoveredModelIdx >= 0 || (performance.now() - lastInteraction < 1800),
     stop() {
       running = false;
       cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('resize', resizeP);
       pRenderer.dispose();
     },
@@ -771,26 +950,45 @@ window.addEventListener('orientationchange', () => setTimeout(handleResize, 120)
 
 async function boot() {
   const bootStart = performance.now();
+  const enterBtn = document.getElementById('preloader-enter');
+  const hintEl = document.getElementById('preloader-hint');
   updateSeqMetrics();
   await preloadReel('creator', true);
 
-  // Hold interactive 3D preloader briefly so visitors experience the 3D name & models
-  const elapsed = performance.now() - bootStart;
-  const minShowMs = 1500;
-  if (elapsed < minShowMs) {
-    await new Promise((r) => setTimeout(r, minShowMs - elapsed));
+  let entered = false;
+  const enterSite = () => {
+    if (entered) return;
+    entered = true;
+    document.body.classList.remove('is-loading');
+    preloader.classList.add('is-hidden');
+    setTimeout(() => preloader3D.stop(), 850);
+
+    targetP = smoothP = getScrollP();
+    lastDrawn = -1;
+    drawSeqFrame(Math.round(smoothP * (REELS.creator.total - 1)));
+    lastTime = performance.now();
+    requestAnimationFrame(tick);
+    setTimeout(() => preloadReel('battle', false), 1500);
+  };
+
+  if (hintEl) hintEl.textContent = 'READY — EXPLORE OR ENTER';
+  if (enterBtn) {
+    enterBtn.hidden = false;
+    enterBtn.addEventListener('click', enterSite);
   }
 
-  document.body.classList.remove('is-loading');
-  preloader.classList.add('is-hidden');
-  setTimeout(() => preloader3D.stop(), 850);
-
-  targetP = smoothP = getScrollP();
-  lastDrawn = -1;
-  drawSeqFrame(Math.round(smoothP * (REELS.creator.total - 1)));
-  lastTime = performance.now();
-  requestAnimationFrame(tick);
-  setTimeout(() => preloadReel('battle', false), 1500);
+  // Auto-enter smoothly after 3.6s if user isn't actively playing with the black hole / 3D models
+  const elapsed = performance.now() - bootStart;
+  const waitMs = Math.max(2200, 3600 - elapsed);
+  const checkAuto = () => {
+    if (entered) return;
+    if (preloader3D.isInteracting()) {
+      setTimeout(checkAuto, 1200);
+    } else {
+      enterSite();
+    }
+  };
+  setTimeout(checkAuto, waitMs);
 }
 
 boot();
