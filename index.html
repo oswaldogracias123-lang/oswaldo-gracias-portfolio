@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oswaldo Gracias — 3D Artist, Graphic Designer &amp; Video Editor</title>
+  <meta name="description" content="Oswaldo Gracias — 3D Artist, Graphic Designer, Video Editor & Creative/Technical Head in Mumbai, India." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='4' fill='%2308070e'/%3E%3Crect x='1.5' y='1.5' width='33' height='33' rx='3' stroke='%23322E3D' stroke-width='1.5'/%3E%3Ccircle cx='18' cy='18' r='7' stroke='%23F5F5F5' stroke-width='2'/%3E%3Cpath d='M19 18H25V23.5' stroke='%237C3AED' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E" />
+
+  <!-- Bold Studio Font Pairing: Syne ExtraBold (800) + Space Grotesk (700) + Manrope + IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="is-loading">
+
+  <!-- Preloader -->
+  <div id="preloader" class="preloader" aria-live="polite">
+    <div class="preloader-card">
+      <div class="preloader-top">
+        <span class="dot-violet"></span>
+        <span class="mono">OSWALDO GRACIAS</span>
+        <span id="preloader-percent" class="mono lavender">0%</span>
+      </div>
+      <div class="preloader-track"><span id="preloader-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- LAYER 0 (z-index: 0): Watermark-Free Scroll Video Sequence -->
+  <div class="stage-bg" aria-hidden="true">
+    <canvas id="sequence-canvas"></canvas>
+    <div class="stage-scrim"></div>
+  </div>
+
+  <!-- LAYER 2 (z-index: 40): Free-Floating Foreground 3D Models (ZERO BOXES, ABOVE STITCH UI!) -->
+  <div class="stage-3d" aria-hidden="true">
+    <canvas id="three-foreground"></canvas>
+  </div>
+
+  <div class="top-progress"><span id="progress-fill"></span></div>
+
+  <!-- Stitch Top Navigation -->
+  <header class="stitch-header">
+    <div class="wrap header-inner">
+      <a href="#home" class="og-brand">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="3" stroke="#322E3D" stroke-width="1.5"></rect>
+          <path d="M11 18C11 14.134 14.134 11 18 11C21.866 11 25 14.134 25 18C25 21.866 21.866 25 18 25C14.134 25 11 21.866 11 18Z" stroke="#F5F5F5" stroke-width="2"></path>
+          <path d="M19 18H25V23.5" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="square"></path>
+        </svg>
+        <span class="brand-word">OSWALDO</span>
+      </a>
+
+      <nav class="stitch-nav" aria-label="Primary navigation">
+        <a href="#home" data-nav="home" class="is-active">Home</a>
+        <a href="#about" data-nav="about">About</a>
+        <a href="#skills" data-nav="skills">Skills</a>
+        <a href="#process" data-nav="process">Process</a>
+        <a href="#experience" data-nav="experience">Experience</a>
+        <a href="#education" data-nav="education">Education</a>
+        <a href="#contact" data-nav="contact">Contact</a>
+      </nav>
+
+      <div class="header-tools">
+        <div class="reel-switch" role="group" aria-label="Switch background reel">
+          <button type="button" data-reel="creator" class="reel-btn is-active">Creator</button>
+          <button type="button" data-reel="battle" class="reel-btn">Battle</button>
+        </div>
+        <button id="cinema-btn" type="button" class="tool-btn" aria-pressed="false" title="Hide UI (H)">Cinema</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="ui-root">
+
+    <!-- ===================================================================
+         HERO — EXTENDED 240vh CINEMATIC SCROLL + ULTRA-BOLD NAME TYPOGRAPHY
+         =================================================================== -->
+    <section id="home" class="hero-track">
+      <div class="hero-sticky">
+        <div class="wrap hero-open">
+          <div class="hero-top-meta">
+            <span class="avail-pill"><i class="dot-green"></i> Available for Projects</span>
+            <span class="mono muted">Mumbai, India &ndash; 400037</span>
+          </div>
+
+          <!-- MASSIVE, BOLD, BORDERLESS NAME TYPOGRAPHY -->
+          <h1 class="hero-mega-name">OSWALDO <span>GRACIAS</span></h1>
+
+          <div class="hero-bottom-bar">
+            <p class="hero-roles">3D Artist <em>&middot;</em> Graphic Designer <em>&middot;</em> Video Editor <em>&middot;</em> Creative &amp; Technical Head</p>
+            <div class="hero-ctas">
+              <a href="#contact" class="btn btn-primary">Start a Project &nearr;</a>
+              <a href="#skills" class="btn btn-outline">Explore Skills</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         01. ABOUT — FREE-FLOATING 3D MARBLE BUST ON RIGHT (ZERO BOX!)
+         =================================================================== -->
+    <section id="about" class="section section-about">
+      <div class="wrap">
+        <div class="section-eyebrow">
+          <span class="mono lavender">01 &mdash; Profile</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <div class="grid-12 about-layout">
+          <div class="span-7">
+            <div class="stitch-card">
+              <h2 class="bold-heading">VISUAL STORYTELLING ACROSS <em>3D, DESIGN &amp; MOTION.</em></h2>
+              <p class="body-lg">
+                Dynamic and creative professional with proven skills in <strong>graphic design, 3D modeling, video editing, and UI/UX fundamentals</strong>. Experienced in leading technical and creative campaigns, producing high-quality visuals, and enhancing brand visibility through engaging content.
+              </p>
+              <p class="body-md">
+                Detail-oriented designer with expertise in animation techniques, visual communication, and digital aesthetics.
+              </p>
+
+              <div class="facts-grid">
+                <div class="fact-item">
+                  <span class="mono muted">Primary Craft</span>
+                  <strong>3D Artist</strong>
+                </div>
+                <div class="fact-item">
+                  <span class="mono muted">Leadership</span>
+                  <strong>Creative &amp; Tech Head</strong>
+                </div>
+                <div class="fact-item">
+                  <span class="mono muted">Freelance</span>
+                  <strong>Aug 2023 &ndash; Present</strong>
+                </div>
+                <div class="fact-item">
+                  <span class="mono muted">Languages</span>
+                  <strong>English &amp; Hindi</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 100% OPEN, BORDERLESS 3D SPACE FOR MARBLE BUST (NO BOX!) -->
+          <div class="span-5 open-3d-space">
+            <div id="anchor-bust" class="free-anchor free-anchor-tall"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         02. SKILLS — FREE-FLOATING 3D SOFTWARE LOGOS (ZERO BOX!) + 3D CAROUSEL
+         =================================================================== -->
+    <section id="skills" class="section section-skills">
+      <div class="wrap">
+        <div class="section-eyebrow">
+          <span class="mono lavender">02 &mdash; Skills &amp; Tools</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <div class="section-header-row">
+          <h2 class="bold-heading">CORE DISCIPLINES &amp; <em>PRODUCTION STACK.</em></h2>
+          <div class="carousel-controls">
+            <button id="prev-card" type="button" class="ctrl-btn" aria-label="Previous skill">&larr;</button>
+            <button id="next-card" type="button" class="ctrl-btn" aria-label="Next skill">&rarr;</button>
+          </div>
+        </div>
+
+        <!-- 100% BORDERLESS OPEN SPACE WHERE 6 3D SOFTWARE LOGOS FLOAT FREELY! -->
+        <div id="anchor-logos" class="free-anchor free-anchor-wide"></div>
+
+        <div class="logo-selector" role="tablist" aria-label="Highlight tool">
+          <button type="button" class="logo-tab is-active" data-logo="0">Autodesk Maya</button>
+          <button type="button" class="logo-tab" data-logo="1">3ds Max</button>
+          <button type="button" class="logo-tab" data-logo="2">Substance Painter</button>
+          <button type="button" class="logo-tab" data-logo="3">Photoshop</button>
+          <button type="button" class="logo-tab" data-logo="4">After Effects</button>
+          <button type="button" class="logo-tab" data-logo="5">Premiere Pro</button>
+        </div>
+
+        <!-- 3D Cylindrical Skills Carousel -->
+        <div class="cylinder-viewport" id="cylinder-viewport">
+          <div class="cylinder-ring" id="cylinder-ring">
+            <div class="cyl-card" style="--i:0">
+              <div class="cyl-head"><span class="mono muted">01</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:95;--col:#7C3AED"><span>3D</span></div>
+              <h3>3D Modeling</h3>
+              <p>Autodesk Maya &amp; 3ds Max — clean topology, assets &amp; product mockups.</p>
+            </div>
+            <div class="cyl-card" style="--i:1">
+              <div class="cyl-head"><span class="mono muted">02</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:92;--col:#67E8F9"><span>PBR</span></div>
+              <h3>Texturing</h3>
+              <p>Substance Painter PBR materials &amp; optimized render workflows.</p>
+            </div>
+            <div class="cyl-card" style="--i:2">
+              <div class="cyl-head"><span class="mono muted">03</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:94;--col:#C4B5FD"><span>AE</span></div>
+              <h3>Animation</h3>
+              <p>Adobe After Effects &amp; animation techniques for high-impact visuals.</p>
+            </div>
+            <div class="cyl-card" style="--i:3">
+              <div class="cyl-head"><span class="mono muted">04</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:93;--col:#A855F7"><span>PR</span></div>
+              <h3>Video Editing</h3>
+              <p>Premiere Pro &amp; Google Vids for multi-platform digital content.</p>
+            </div>
+            <div class="cyl-card" style="--i:4">
+              <div class="cyl-head"><span class="mono muted">05</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:95;--col:#10B981"><span>PS</span></div>
+              <h3>Graphic Design</h3>
+              <p>Adobe Photoshop — brand identity, brochures, posters &amp; flyers.</p>
+            </div>
+            <div class="cyl-card" style="--i:5">
+              <div class="cyl-head"><span class="mono muted">06</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:88;--col:#67E8F9"><span>UX</span></div>
+              <h3>UI/UX Design</h3>
+              <p>User experience fundamentals, visual communication &amp; digital aesthetics.</p>
+            </div>
+            <div class="cyl-card" style="--i:6">
+              <div class="cyl-head"><span class="mono muted">07</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:86;--col:#F472B6"><span>MKT</span></div>
+              <h3>Digital Marketing</h3>
+              <p>Campaign strategy, social promotions &amp; brand visibility.</p>
+            </div>
+            <div class="cyl-card" style="--i:7">
+              <div class="cyl-head"><span class="mono muted">08</span><span class="cyl-dot"></span></div>
+              <div class="cyl-gauge" style="--pct:85;--col:#7C3AED"><span>DEV</span></div>
+              <h3>Code &amp; DBMS</h3>
+              <p>HTML, C++, Python, OOPs concepts &amp; database fundamentals.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete 12-Skill & 12-Tool Directory -->
+        <div class="stitch-card directory-card">
+          <div class="dir-group">
+            <span class="mono lavender">Skills (12)</span>
+            <div class="chip-list">
+              <span>Graphic Design</span><span>Video Editing</span><span>3D Modeling</span>
+              <span>Animation Techniques</span><span>User Experience Design</span><span>Digital Marketing</span>
+              <span>OOPs Concepts</span><span>Database (DBMS) &amp; HTML</span><span>Autodesk Maya &amp; 3ds Max</span>
+              <span>Adobe Photoshop</span><span>Premiere Pro</span><span>After Effects</span>
+            </div>
+          </div>
+          <div class="dir-group">
+            <span class="mono cyan">Software &amp; Technologies</span>
+            <div class="chip-list">
+              <span>Autodesk Maya</span><span>Autodesk 3ds Max</span><span>Substance Painter</span>
+              <span>Adobe Photoshop</span><span>Adobe Premiere Pro</span><span>Adobe After Effects</span>
+              <span>Google Vids</span><span>HTML</span><span>C++</span><span>Python</span><span>DBMS</span><span>OOPs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         03. CREATIVE PROCESS — LENGTHIER IMMERSIVE JOURNEY + 2 FREE-FLOATING 3D MODELS!
+             (8mm Filmstrip Projector + Vintage Camera_01 floating borderless!)
+         =================================================================== -->
+    <section id="process" class="section section-process">
+      <div class="wrap">
+        <div class="section-eyebrow">
+          <span class="mono lavender">03 &mdash; Creative Workflow</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <div class="split-header">
+          <div>
+            <h2 class="bold-heading">FROM CONCEPT TO <em>FINAL RENDER.</em></h2>
+            <p class="body-md">How I take ideas from initial visual direction through 3D asset production, texturing, and motion editing.</p>
+          </div>
+          <!-- Borderless Free-Floating 8mm Filmstrip Projector -->
+          <div id="anchor-projector" class="free-anchor free-anchor-mid"></div>
+        </div>
+
+        <div class="grid-12 process-grid">
+          <article class="span-4 stitch-card process-card">
+            <span class="step-num">01</span>
+            <h3>3D Modeling &amp; Optimization</h3>
+            <p class="body-md">Building clean, production-ready 3D assets and product mockups in Autodesk Maya and 3ds Max, optimized for faster rendering and smooth animation workflows.</p>
+          </article>
+
+          <article class="span-4 stitch-card process-card">
+            <span class="step-num">02</span>
+            <h3>Texturing &amp; Visual Design</h3>
+            <p class="body-md">Crafting tactile PBR surfaces in Substance Painter alongside brand identities, brochures, posters, and social creatives in Adobe Photoshop.</p>
+          </article>
+
+          <article class="span-4 stitch-card process-card">
+            <span class="step-num">03</span>
+            <h3>Animation &amp; Post-Production</h3>
+            <p class="body-md">Bringing stories to life with dynamic pacing, motion graphics, and multi-platform video edits in Adobe After Effects, Premiere Pro, and Google Vids.</p>
+          </article>
+        </div>
+
+        <!-- Secondary Open Showcase Row with Borderless Camera_01 -->
+        <div class="grid-12 camera-feature-row">
+          <div class="span-5 open-3d-space">
+            <div id="anchor-camera-classic" class="free-anchor free-anchor-mid"></div>
+          </div>
+          <div class="span-7">
+            <div class="stitch-card">
+              <span class="mono cyan">Multi-Disciplinary Approach</span>
+              <h3 class="bold-sub">DESIGN PRECISION BACKED BY TECHNICAL THINKING.</h3>
+              <p class="body-md">
+                Combining formal 3D training at <strong>MAAC (AD3D Edge)</strong> with a <strong>B.Sc. in Information Technology</strong> at Vidyalankar School of Information Technology — bridging creative direction, OOPs/Python/HTML fundamentals, and visual communication.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         04. EXPERIENCE — FREE-FLOATING VINTAGE VIDEO CAMERA (ZERO BOX!)
+         =================================================================== -->
+    <section id="experience" class="section section-exp">
+      <div class="wrap">
+        <div class="section-eyebrow">
+          <span class="mono lavender">04 &mdash; Experience</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <div class="split-header">
+          <div>
+            <h2 class="bold-heading">LEADING TEAMS &amp; <em>CLIENT DELIVERY.</em></h2>
+            <p class="body-md">Directing creative campaigns at E-Cell VSIT while delivering 3D assets, branding, and video edits for clients.</p>
+          </div>
+          <!-- Borderless Free-Floating Vintage Video Camera -->
+          <div id="anchor-camera" class="free-anchor free-anchor-mid"></div>
+        </div>
+
+        <div class="grid-12">
+          <article class="span-6 stitch-card role-card">
+            <div class="role-top">
+              <span class="date-tag">Sep 2024 &ndash; Present</span>
+              <span class="mono muted">Core Team</span>
+            </div>
+            <h3>Creative and Technical Head</h3>
+            <p class="role-org">E-Cell VSIT &ndash; Core Team</p>
+            <ul class="role-list">
+              <li>Developed innovative marketing campaigns to enhance brand visibility.</li>
+              <li>Designed visual content for social media and event promotions.</li>
+              <li>Edited photos and videos using Adobe Photoshop, After Effects, and Premiere Pro.</li>
+              <li>Created high-quality print materials, including brochures, posters, and flyers.</li>
+              <li>Coordinated with multiple software to design marketing strategies aligned with event goals.</li>
+              <li>Managed a creative team and delegated tasks to ensure the timely delivery of design assets.</li>
+            </ul>
+          </article>
+
+          <article class="span-6 stitch-card role-card">
+            <div class="role-top">
+              <span class="date-tag date-tag-cyan">Aug 2023 &ndash; Present</span>
+              <span class="mono muted">Self Employed</span>
+            </div>
+            <h3>3D Artist &amp; Graphic Designer</h3>
+            <p class="role-org">Freelancer &ndash; Self Employed</p>
+            <ul class="role-list">
+              <li>Created 3D models and assets using Maya, 3ds Max, and Substance Painter.</li>
+              <li>Delivered efficient and optimized 3D models for various projects.</li>
+              <li>Produced and edited video content for multiple digital platforms.</li>
+              <li>Designed visual concepts and branding assets for clients across different industries.</li>
+              <li>Optimized 3D assets for faster rendering and smoother animation workflows.</li>
+              <li>Designed 3D product mockups for marketing, advertising, and e-commerce use.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         05. EDUCATION & CERTIFICATIONS — FREE-FLOATING BRASS COMPASS (ZERO BOX!)
+         =================================================================== -->
+    <section id="education" class="section section-edu">
+      <div class="wrap">
+        <div class="section-eyebrow">
+          <span class="mono lavender">05 &mdash; Education &amp; Certifications</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <div class="split-header">
+          <div>
+            <h2 class="bold-heading">ACADEMIC FOUNDATION &amp; <em>CREDENTIALS.</em></h2>
+            <p class="body-md">Dual specialization in Information Technology and 3D Animation &amp; Graphic Design.</p>
+          </div>
+          <!-- Borderless Free-Floating Brass Compass -->
+          <div id="anchor-compass" class="free-anchor free-anchor-mid"></div>
+        </div>
+
+        <div class="grid-12">
+          <article class="span-6 stitch-card">
+            <div class="role-top">
+              <span class="date-tag">Expected March 2027</span>
+              <span class="mono muted">Degree</span>
+            </div>
+            <h3>Bachelor of Science (B.Sc IT)</h3>
+            <p class="body-md">Specialization: Information Technology</p>
+            <p class="edu-inst">Vidyalankar School of Information Technology</p>
+          </article>
+
+          <article class="span-6 stitch-card">
+            <div class="role-top">
+              <span class="date-tag date-tag-cyan">Expected February 2027</span>
+              <span class="mono muted">Diploma</span>
+            </div>
+            <h3>AD3D Edge &ndash; 3D Artist &amp; Graphic Designer</h3>
+            <p class="body-md">3D Modeling, Animation &amp; Visual Design</p>
+            <p class="edu-inst">Maya Academy of Advanced Creativity (MAAC)</p>
+          </article>
+
+          <article class="span-4 stitch-card cert-card">
+            <span class="mono lavender">Google Cloud</span>
+            <h4>Create Engaging Videos with Google Vids</h4>
+          </article>
+          <article class="span-4 stitch-card cert-card">
+            <span class="mono lavender">Google Cloud</span>
+            <h4>Create Image Captioning Models</h4>
+          </article>
+          <article class="span-4 stitch-card cert-card">
+            <span class="mono cyan">Spoken Tutorial</span>
+            <h4>ESIM, C++ &amp; Python</h4>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         06. CONTACT FINALE — UNOBSTRUCTED CREATOR PORTRAIT + BOLD CONTACT DOCK
+         =================================================================== -->
+    <section id="contact" class="finale">
+      <div class="wrap">
+        <div class="stitch-card contact-dock">
+          <div class="contact-top">
+            <div>
+              <span class="avail-pill"><i class="dot-green"></i> Open for Freelance &amp; Creative Roles</span>
+              <h2 class="bold-heading contact-heading">LET’S CREATE <em>SOMETHING BOLD.</em></h2>
+            </div>
+            <div class="email-row">
+              <a href="mailto:oswaldogracias456@gmail.com" class="email-link">oswaldogracias456@gmail.com</a>
+              <button id="copy-email" type="button" class="tool-btn">Copy Email</button>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <a href="tel:+917900153894" class="c-cell">
+              <span class="mono muted">Phone</span>
+              <strong>+91 7900153894</strong>
+            </a>
+            <a href="https://linkedin.com/in/oswaldo-gracias-a29412314" target="_blank" rel="noopener" class="c-cell">
+              <span class="mono muted">LinkedIn</span>
+              <strong>oswaldo-gracias &nearr;</strong>
+            </a>
+            <div class="c-cell">
+              <span class="mono muted">Location</span>
+              <strong>Mumbai, India &ndash; 400037</strong>
+            </div>
+            <button id="replay-btn" type="button" class="c-cell c-cell-hi">
+              <span class="mono cyan">Replay</span>
+              <strong>Back to Top &uarr;</strong>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="stitch-rail">
+    <div class="wrap rail-inner">
+      <span class="mono muted">Oswaldo Gracias &middot; Mumbai, India</span>
+      <span class="mono muted">3D Artist &middot; Graphic Designer &middot; Video Editor</span>
+    </div>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
