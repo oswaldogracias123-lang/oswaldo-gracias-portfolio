@@ -349,30 +349,57 @@ function syncForeground3D(t) {
     flyingProcessModel.group.visible = false;
   }
 
-  // Sync 6 Free-Floating Beveled 3D Software Logos
+  // Sync 6 Free-Floating Beveled 3D Software Logos (Auto 3x2 grid on Mobile, 6-in-a-row arc on Tablet/Desktop!)
   const lBox = getAnchorWorldBox(anchorLogos);
   if (!hide3D && lBox && lBox.visible && lBox.visibility > 0.02) {
     logoGroup.visible = true;
     logoGroup.position.set(lBox.x, lBox.y, 0.3);
-    const tileSize = Math.min(lBox.h * 0.68, lBox.w / 7.1) * lBox.visibility;
-    const spacing = Math.min(lBox.w / 6.2, tileSize * 1.4);
+    const isMobile = window.innerWidth < 680;
 
-    logoMeshes.forEach((m, i) => {
-      const isFocused = i === activeLogoIdx;
-      const targetScale = tileSize * (isFocused ? 1.24 : 0.94);
-      m.scale.x += (targetScale - m.scale.x) * 0.14;
-      m.scale.y += (targetScale - m.scale.y) * 0.14;
-      m.scale.z += (targetScale - m.scale.z) * 0.14;
+    if (isMobile) {
+      const tileSize = Math.min(lBox.w / 3.6, lBox.h / 2.6) * lBox.visibility;
+      const colStep = Math.min(lBox.w / 3.1, tileSize * 1.32);
+      const rowStep = Math.min(lBox.h / 2.2, tileSize * 1.28);
 
-      const xPos = (i - 2.5) * spacing;
-      const yPos = Math.sin(t * 1.65 + i * 0.9) * 0.09 + (isFocused ? 0.1 : 0);
-      const zPos = isFocused ? 0.6 : Math.cos((i - 2.5) * 0.42) * 0.22;
-      m.position.set(xPos, yPos, zPos);
+      logoMeshes.forEach((m, i) => {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const isFocused = i === activeLogoIdx;
+        const targetScale = tileSize * (isFocused ? 1.18 : 0.94);
+        m.scale.x += (targetScale - m.scale.x) * 0.14;
+        m.scale.y += (targetScale - m.scale.y) * 0.14;
+        m.scale.z += (targetScale - m.scale.z) * 0.14;
 
-      const targetRotY = isFocused ? Math.sin(t * 1.7) * 0.38 + mouse.x * 0.48 : Math.sin(t * 0.9 + i) * 0.28 + mouse.x * 0.25;
-      m.rotation.y += (targetRotY - m.rotation.y) * 0.12;
-      m.rotation.x = Math.cos(t * 0.8 + i) * 0.12 - mouse.y * 0.22;
-    });
+        const xPos = (col - 1) * colStep;
+        const yPos = (0.5 - row) * rowStep + Math.sin(t * 1.65 + i * 0.9) * 0.05;
+        const zPos = isFocused ? 0.55 : 0.12;
+        m.position.set(xPos, yPos, zPos);
+
+        const targetRotY = isFocused ? Math.sin(t * 1.7) * 0.35 : Math.sin(t * 0.9 + i) * 0.24;
+        m.rotation.y += (targetRotY - m.rotation.y) * 0.12;
+        m.rotation.x = Math.cos(t * 0.8 + i) * 0.1;
+      });
+    } else {
+      const tileSize = Math.min(lBox.h * 0.68, lBox.w / 7.1) * lBox.visibility;
+      const spacing = Math.min(lBox.w / 6.2, tileSize * 1.4);
+
+      logoMeshes.forEach((m, i) => {
+        const isFocused = i === activeLogoIdx;
+        const targetScale = tileSize * (isFocused ? 1.24 : 0.94);
+        m.scale.x += (targetScale - m.scale.x) * 0.14;
+        m.scale.y += (targetScale - m.scale.y) * 0.14;
+        m.scale.z += (targetScale - m.scale.z) * 0.14;
+
+        const xPos = (i - 2.5) * spacing;
+        const yPos = Math.sin(t * 1.65 + i * 0.9) * 0.09 + (isFocused ? 0.1 : 0);
+        const zPos = isFocused ? 0.6 : Math.cos((i - 2.5) * 0.42) * 0.22;
+        m.position.set(xPos, yPos, zPos);
+
+        const targetRotY = isFocused ? Math.sin(t * 1.7) * 0.38 + mouse.x * 0.48 : Math.sin(t * 0.9 + i) * 0.28 + mouse.x * 0.25;
+        m.rotation.y += (targetRotY - m.rotation.y) * 0.12;
+        m.rotation.x = Math.cos(t * 0.8 + i) * 0.12 - mouse.y * 0.22;
+      });
+    }
   } else {
     logoGroup.visible = false;
   }
@@ -498,11 +525,13 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-window.addEventListener('resize', () => {
+const handleResize = () => {
   updateSeqMetrics();
   resizeThree();
   drawSeqFrame(Math.round(smoothP * (REELS[activeReel].total - 1)));
-});
+};
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
 
 async function boot() {
   updateSeqMetrics();
