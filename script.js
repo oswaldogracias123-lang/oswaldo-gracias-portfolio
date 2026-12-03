@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+// Detect mobile / touch devices to tune WebGL DPR, shader complexity, RAM & network budget
+const IS_MOBILE = window.matchMedia('(max-width: 760px)').matches || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+
 // ============================================================================
 // 0. INTERACTIVE RELATIVISTIC BLACK-HOLE + 6 BIG 3D PLANETS PRELOADER
 // ============================================================================
@@ -32,8 +35,8 @@ function initPreloader3D() {
   });
 
   // ---- B. Three.js Relativistic Black Hole + 6 Big PBR Planets + Tidal Streams ----
-  const pRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const pRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+  pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.15 : 1.85));
   pRenderer.toneMapping = THREE.ACESFilmicToneMapping;
   pRenderer.toneMappingExposure = 1.25;
 
@@ -169,8 +172,8 @@ function initPreloader3D() {
   const bhQuad = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.6), bhMaterial);
   blackHole.add(bhQuad);
 
-  // 280 swirling relativistic plasma embers spiraling into the event horizon
-  const bhPCount = 280;
+  // Swirling relativistic plasma embers spiraling into the event horizon (scaled for mobile GPU)
+  const bhPCount = IS_MOBILE ? 110 : 280;
   const bhPos = new Float32Array(bhPCount * 3);
   const bhCols = new Float32Array(bhPCount * 3);
   const bhAngles = new Float32Array(bhPCount);
@@ -297,7 +300,7 @@ function initPreloader3D() {
         float fbm(vec3 p) {
           float v = 0.0;
           float a = 0.52;
-          for (int i = 0; i < 5; i++) {
+          for (int i = 0; i < ${IS_MOBILE ? 3 : 5}; i++) {
             v += a * noise(p);
             p = p * 2.04 + vec3(13.1, 7.7, 5.3);
             a *= 0.5;
@@ -520,7 +523,8 @@ function initPreloader3D() {
     } else {
       const pMat = makeRealisticPlanetMaterial(def.typeIdx, def.atmo);
       planetShaders.push(pMat);
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(def.radius, 56, 56), pMat);
+      const segs = IS_MOBILE ? 28 : 56;
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(def.radius, segs, segs), pMat);
       bodyGroup.add(sphere, makeAtmosphere(def.radius, def.atmo, 0.8));
 
       if (def.hasRings) {
@@ -611,7 +615,7 @@ function initPreloader3D() {
   });
 
   // ---- F. Real Tidal Disruption Matter Streams (Planets -> Black Hole!) ----
-  const STREAM_PER_PLANET = 80;
+  const STREAM_PER_PLANET = IS_MOBILE ? 24 : 80;
   const TOTAL_STREAM = STREAM_PER_PLANET * preModels.length;
   const stPos = new Float32Array(TOTAL_STREAM * 3);
   const stCols = new Float32Array(TOTAL_STREAM * 3);
@@ -646,7 +650,7 @@ function initPreloader3D() {
   pScene.add(tidalStreams);
 
   // Ambient deep-space starfield
-  const sCount = 200;
+  const sCount = IS_MOBILE ? 75 : 200;
   const sPos = new Float32Array(sCount * 3);
   for (let i = 0; i < sCount; i++) {
     sPos[i * 3] = (Math.random() - 0.5) * 24;
@@ -687,6 +691,31 @@ function initPreloader3D() {
       tagEl.textContent = 'HOVER NAME FOR BLACK HOLE · CLICK ANY PLANET TO ABSORB';
     }
   });
+  // Smooth mobile touch support for dragging the Black Hole over OSWALDO GRACIAS
+  bhTextEl.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    overText = true;
+    pointerPx.x = touch.clientX;
+    pointerPx.y = touch.clientY;
+    smoothBhPx.x = touch.clientX;
+    smoothBhPx.y = touch.clientY;
+    lastInteraction = performance.now();
+    if (tagEl) tagEl.textContent = 'EVENT HORIZON ACTIVE · LIFT FINGER TO RESTORE';
+  }, { passive: true });
+  bhTextEl.addEventListener('touchmove', (e) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    pointerPx.x = touch.clientX;
+    pointerPx.y = touch.clientY;
+    lastInteraction = performance.now();
+  }, { passive: true });
+  bhTextEl.addEventListener('touchend', () => {
+    overText = false;
+    if (tagEl && hoveredModelIdx === -1) {
+      tagEl.textContent = 'TOUCH NAME FOR BLACK HOLE · TAP ANY PLANET TO ABSORB';
+    }
+  }, { passive: true });
 
   const onPointerMove = (e) => {
     pointerPx.x = e.clientX;
@@ -752,6 +781,10 @@ function initPreloader3D() {
 
   function renderLoader(now) {
     if (!running) return;
+    if (document.hidden) {
+      rafId = requestAnimationFrame(renderLoader);
+      return;
+    }
     const t = now * 0.001;
     bhUniforms.uTime.value = t;
     planetShaders.forEach((mat) => {
@@ -1004,7 +1037,7 @@ let lastTime = performance.now();
 
 function updateSeqMetrics() {
   const reel = REELS[activeReel];
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2);
   const pw = Math.round(window.innerWidth * dpr);
   const ph = Math.round(window.innerHeight * dpr);
   if (seqCanvas.width !== pw || seqCanvas.height !== ph) {
@@ -1012,7 +1045,7 @@ function updateSeqMetrics() {
     seqCanvas.height = ph;
   }
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingQuality = IS_MOBILE ? 'medium' : 'high';
   const s = Math.max(pw / reel.width, ph / reel.height);
   const w = reel.width * s;
   const h = reel.height * s;
@@ -1042,30 +1075,51 @@ async function preloadReel(key, showUI = false) {
   if (loadedReels[key]) return;
   const reel = REELS[key];
   const cache = caches[key];
+
+  // On mobile, load every 4th frame (creator: 60f) or 5th frame (battle: 54f)
+  // and downscale ImageBitmap to 720px wide -> 4-5x less data & 13x less GPU RAM!
+  const stride = IS_MOBILE ? (key === 'battle' ? 5 : 4) : 1;
+  const indices = [];
+  for (let i = 0; i < reel.total; i += stride) indices.push(i);
+  if (indices[indices.length - 1] !== reel.total - 1) indices.push(reel.total - 1);
+
   let count = 0;
+  const totalToLoad = indices.length;
   const paint = () => {
     if (!showUI) return;
-    const pct = Math.round((count / reel.total) * 100);
+    const pct = Math.min(100, Math.round((count / totalToLoad) * 100));
     preloaderFill.style.width = `${pct}%`;
     preloaderPercent.textContent = `${pct}%`;
   };
-  const loadOne = async (i) => {
-    const res = await fetch(reel.url(i + 1), { cache: 'force-cache' });
-    if (!res.ok) return;
-    cache[i] = await createImageBitmap(await res.blob());
-  };
-  try { await loadOne(0); count = 1; paint(); if (key === activeReel) drawSeqFrame(0); } catch (_) {}
 
-  let next = 1;
+  const loadOne = async (frameIdx) => {
+    const res = await fetch(reel.url(frameIdx + 1), { cache: 'force-cache' });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    if (IS_MOBILE) {
+      try {
+        cache[frameIdx] = await createImageBitmap(blob, { resizeWidth: 720, resizeQuality: 'medium' });
+      } catch (_) {
+        cache[frameIdx] = await createImageBitmap(blob);
+      }
+    } else {
+      cache[frameIdx] = await createImageBitmap(blob);
+    }
+  };
+
+  try { await loadOne(indices[0]); count = 1; paint(); if (key === activeReel) drawSeqFrame(0); } catch (_) {}
+
+  let nextPos = 1;
+  const concurrency = IS_MOBILE ? 4 : 12;
   const worker = async () => {
-    while (next < reel.total) {
-      const i = next++;
-      try { await loadOne(i); } catch (_) {}
+    while (nextPos < totalToLoad) {
+      const idx = indices[nextPos++];
+      try { await loadOne(idx); } catch (_) {}
       count++;
       paint();
     }
   };
-  await Promise.all(Array.from({ length: 12 }, worker));
+  await Promise.all(Array.from({ length: concurrency }, worker));
   loadedReels[key] = true;
 }
 
@@ -1080,8 +1134,8 @@ window.addEventListener('pointermove', (e) => {
 }, { passive: true });
 
 const threeCanvas = document.getElementById('three-foreground');
-const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.15 : 1.85));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.25;
 
@@ -1127,25 +1181,28 @@ function getAnchorWorldBox(el) {
 }
 
 const gltfLoader = new GLTFLoader();
+const deferredGLTFs = [];
 function createFreeGLTF(url, anchorId, opts) {
   const group = new THREE.Group();
   scene.add(group);
-  gltfLoader.load(
-    url,
-    (gltf) => {
-      const m = gltf.scene;
-      const box = new THREE.Box3().setFromObject(m);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const s = 1.0 / maxDim;
-      m.scale.setScalar(s);
-      m.position.sub(center.multiplyScalar(s));
-      group.add(m);
-    },
-    undefined,
-    (err) => console.warn(`GLTF load warning (${url}):`, err)
-  );
+  deferredGLTFs.push(() => {
+    gltfLoader.load(
+      url,
+      (gltf) => {
+        const m = gltf.scene;
+        const box = new THREE.Box3().setFromObject(m);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const s = 1.0 / maxDim;
+        m.scale.setScalar(s);
+        m.position.sub(center.multiplyScalar(s));
+        group.add(m);
+      },
+      undefined,
+      (err) => console.warn(`GLTF load warning (${url}):`, err)
+    );
+  });
   return { group, el: document.getElementById(anchorId), ...opts };
 }
 
@@ -1156,7 +1213,7 @@ const freeModels = [
   createFreeGLTF('models/seadogs_compass/seadogs_compass_1k.gltf', 'anchor-compass', { scaleMult: 1.18, spinSpeed: 0.5, baseYRot: 0.2, tiltX: 0.52 }),
 ];
 
-// Flying Poly Haven Model: Vintage Spacecraft Instrument
+// Flying Poly Haven Model: Rangefinder Camera
 // Flies smoothly from "FROM CONCEPT TO FINAL RENDER." (#anchor-projector) -> "Multi-Disciplinary Approach" (#anchor-camera-classic) on scroll!
 const flyingProcessModel = {
   group: new THREE.Group(),
@@ -1164,22 +1221,30 @@ const flyingProcessModel = {
   endEl: document.getElementById('anchor-camera-classic'),
 };
 scene.add(flyingProcessModel.group);
-gltfLoader.load(
-  'models/camera_01/Camera_01_1k.gltf',
-  (gltf) => {
-    const m = gltf.scene;
-    const box = new THREE.Box3().setFromObject(m);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const s = 1.0 / maxDim;
-    m.scale.setScalar(s);
-    m.position.sub(center.multiplyScalar(s));
-    flyingProcessModel.group.add(m);
-  },
-  undefined,
-  (err) => console.warn('Spacecraft GLTF warning:', err)
-);
+deferredGLTFs.push(() => {
+  gltfLoader.load(
+    'models/camera_01/Camera_01_1k.gltf',
+    (gltf) => {
+      const m = gltf.scene;
+      const box = new THREE.Box3().setFromObject(m);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const s = 1.0 / maxDim;
+      m.scale.setScalar(s);
+      m.position.sub(center.multiplyScalar(s));
+      flyingProcessModel.group.add(m);
+    },
+    undefined,
+    (err) => console.warn('Camera GLTF warning:', err)
+  );
+});
+let gltfsStarted = false;
+function loadPortfolioGLTFs() {
+  if (gltfsStarted) return;
+  gltfsStarted = true;
+  deferredGLTFs.forEach((fn) => fn());
+}
 
 // 6 Glossy Beveled 3D Software Logos Floating Freely Over Skills (NO BOX!)
 function createSoftwareLogoTexture(code, subtitle, bgHex, accentHex) {
@@ -1366,8 +1431,17 @@ function syncForeground3D(t) {
     logoGroup.visible = false;
   }
 
-  renderer.render(scene, camera);
+  // Skip WebGL render pass when all foreground 3D models & logos are off-screen!
+  const anyVisible = logoGroup.visible || flyingProcessModel.group.visible || freeModels.some((m) => m.group.visible);
+  if (anyVisible) {
+    renderer.render(scene, camera);
+    lastThreeRendered = true;
+  } else if (lastThreeRendered) {
+    renderer.clear();
+    lastThreeRendered = false;
+  }
 }
+let lastThreeRendered = true;
 
 function resizeThree() {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -1462,6 +1536,11 @@ function getScrollP() {
 }
 
 function tick(now) {
+  if (document.hidden) {
+    lastTime = now;
+    requestAnimationFrame(tick);
+    return;
+  }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
   const t = now * 0.001;
@@ -1513,9 +1592,11 @@ async function boot() {
     targetP = smoothP = getScrollP();
     lastDrawn = -1;
     drawSeqFrame(Math.round(smoothP * (REELS.creator.total - 1)));
+    loadPortfolioGLTFs();
     lastTime = performance.now();
     requestAnimationFrame(tick);
-    setTimeout(() => preloadReel('battle', false), 1500);
+    // Only auto-preload the 72MB Battle reel in the background on desktop; on mobile load on-demand when tapped!
+    if (!IS_MOBILE) setTimeout(() => preloadReel('battle', false), 1500);
   };
 
   if (hintEl) hintEl.textContent = 'READY — EXPLORE OR ENTER';
